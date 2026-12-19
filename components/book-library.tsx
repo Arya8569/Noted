@@ -61,11 +61,11 @@ const STATUS_FILTER_OPTIONS = [
 ] as const
 
 const navItems = [
-  { label: 'My Bookshelf', icon: Library },
-  { label: 'Currently Reading', icon: BookOpen },
-  { label: 'Captured Pages', icon: Camera },
-  { label: 'Vocabulary Bank', icon: Layers3 },
-  { label: 'Wishlist', icon: Heart },
+  { label: 'My Bookshelf', shortLabel: 'Shelf', icon: Library },
+  { label: 'Currently Reading', shortLabel: 'Reading', icon: BookOpen },
+  { label: 'Captured Pages', shortLabel: 'Pages', icon: Camera },
+  { label: 'Vocabulary Bank', shortLabel: 'Words', icon: Layers3 },
+  { label: 'Wishlist', shortLabel: 'Wishlist', icon: Heart },
 ]
 
 function getBookTone(book: Book): CoverTone {
@@ -150,6 +150,7 @@ function Sidebar({
   captureCount,
   vocabCount,
   onNavigate,
+  onAddBook,
   onProfileClick,
 }: {
   active: string
@@ -158,6 +159,7 @@ function Sidebar({
   captureCount: number
   vocabCount: number
   onNavigate: (item: string) => void
+  onAddBook: () => void
   onProfileClick: () => void
 }) {
   return (
@@ -172,6 +174,16 @@ function Sidebar({
             <BookOpen size={17} strokeWidth={2.5} />
           </span>
           <span>NOTED.</span>
+        </button>
+
+        <button
+          type="button"
+          className="mobile-top-add"
+          onClick={onAddBook}
+          aria-label="Add book"
+        >
+          <Plus size={14} />
+          <span>Add</span>
         </button>
 
         <div className="nav-label">MENU</div>
@@ -703,6 +715,7 @@ export default function BookLibrary() {
         captureCount={allCaptures.length}
         vocabCount={allVocabWords.length}
         onNavigate={navigate}
+        onAddBook={() => openAddModal(search.trim())}
         onProfileClick={() => notify('Signed in as David Workman')}
       />
       <main className="workspace flex-1 min-w-0 overflow-y-auto">
@@ -1458,6 +1471,30 @@ export default function BookLibrary() {
         onClose={() => setAddModalOpen(false)}
         onCreateBook={handleCreateBook}
       />
+
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        {navItems.map(({ label, shortLabel, icon: Icon }) => {
+          const isActive = activeNav === label && !selected
+          const count =
+            label === 'Captured Pages' && allCaptures.length > 0
+              ? allCaptures.length
+              : null
+          return (
+            <button
+              key={label}
+              type="button"
+              className={`mobile-tab-item ${isActive ? 'active' : ''}`}
+              onClick={() => navigate(label)}
+            >
+              <span className="mobile-tab-icon">
+                <Icon size={17} />
+                {count !== null && <span className="mobile-tab-badge">{count}</span>}
+              </span>
+              <span>{shortLabel}</span>
+            </button>
+          )
+        })}
+      </nav>
 
       {notice && (
         <div role="status" className="toast">
